@@ -986,14 +986,15 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
     function pet(e, phase) {
       const x = parseFloat(e.style.left), y = parseFloat(e.style.top);
       if (phase === 'start') {
+        if (e._pet) e._pet.hand.remove(); // 손을 떼는 신호를 못 받았으면 예전 손은 치움 (손이 두 개 남지 않게)
         const hand = el('span', { class: 'pr-hand', html: ICON[feeding === 'soap' ? 'soap' : 'hand'], style: `left:${x}%;top:${y - 8}%` });
-        roomEl.append(hand); e.classList.add('pet'); e._pet = { hand, rubs: 0, done: false };
+        roomEl.append(hand); e.classList.add('pet'); e._pet = { hand, rubs: 0, done: false, at: Date.now() };
         hearts(x, y - 14, 1); snd.tap(1); return;
       }
       const p = e._pet;
       if (!p) return;
       if (phase === 'end') { p.hand.remove(); e.classList.remove('pet'); e._pet = null; e._rest = Date.now() + 2500; return; }
-      p.rubs++;
+      p.rubs++; p.at = Date.now();
       if (feeding === 'soap') { const raw = (pk().mons || {})[e._id]; if (raw && p.rubs % 2 === 0) scrub(e, { id: e._id, ...raw }, x, y - 14); return; } // 비누 들고 문지르기 = 씻기
       hearts(x, y - 14, 1);
       if (p.rubs % 2) sfx('pet');
@@ -1606,7 +1607,9 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
       });
       const end = () => { if (!st) return; const { moved, hold } = st; stop(); st = null; e.classList.remove('drag'); if (hold) onHold('end'); else if (moved) { if (onDrop) onDrop(); } else onTap(); };
       e.addEventListener('pointerup', end);
-      e.addEventListener('pointercancel', () => { if (!st) return; const hold = st.hold; stop(); st = null; e.classList.remove('drag'); if (hold) onHold('end'); });
+      const cancel = () => { if (!st) return; const hold = st.hold; stop(); st = null; e.classList.remove('drag'); if (hold) onHold('end'); };
+      e.addEventListener('pointercancel', cancel);
+      e.addEventListener('lostpointercapture', cancel); // 아이패드: 손을 뗀 신호 없이 잡기가 풀릴 때 (쓰다듬던 손이 남지 않게)
       e.addEventListener('click', (ev) => ev.preventDefault());
     }
     function wander() {
@@ -1614,6 +1617,10 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
       if (!root.isConnected) return destroy();
       if (!root.offsetParent || document.hidden) return; // 안 보이면 쉼 (배터리)
       if (msgUntil && Date.now() > msgUntil) { msgUntil = 0; renderBar(); }
+      // 🤚 쓰다듬던 손이 남아 있으면 치움: 4초 넘게 안 문지른 손 · 주인이 없는 손
+      const hands = new Set();
+      for (const e of monEls.values()) if (e._pet) { if (Date.now() - e._pet.at > 4000) pet(e, 'end'); else hands.add(e._pet.hand); }
+      for (const h of roomEl.querySelectorAll('.pr-hand:not(.ghost)')) if (!hands.has(h)) h.remove();
       if (isNight()) return;
       if (Date.now() > cheerAt) cheer();
       petTip();
@@ -1685,7 +1692,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
       }
       // 포켓몬 · 알
       const all = Object.fromEntries(mons().map((m) => [m.id, m])), home = homeIds(), dark = lightsOff(), set = needy(), w = wishOf();
-      for (const [id, e] of monEls) if (!home.includes(id)) { e.remove(); monEls.delete(id); }
+      for (const [id, e] of monEls) if (!home.includes(id)) { if (e._pet) e._pet.hand.remove(); e.remove(); monEls.delete(id); }
       for (const id of home) {
         let e = monEls.get(id);
         if (!e) { e = monEl(id); monEls.set(id, e); roomEl.append(e); }
