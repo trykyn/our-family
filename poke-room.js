@@ -675,12 +675,12 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
   //   기록을 시작하기 전에 쓴 코인처럼 자료로 셀 수 없는 차이는 '기록 전' 한 줄로 → 지금 가진 코인과 꼭 맞음
   const CT = {
     ko: { head: '코인 기록', now: '지금 가진 코인', mission: '🎯 오늘의 미션 완료', gold: '🏅 황금 스티커', goldWait: '🏅 황금 스티커 — 방을 열면 들어와요',
-      bd: (n, d) => `🎂 ${n} 태어난 지 ${d}일`, refund: '↩️ 없어진 가구 돌려받음', romi: '👑 로미 선물 — 살 때 쓴 코인 돌려받음', pill: '💊 약', egg: (n) => `🛒 ${n}`, bg: (n) => `🛒 장소: ${n}`, berry: (n) => `🛒 열매: ${n}`, deco: (n) => `🛒 가구: ${n}`, who: (n) => `🛒 ${n} 데려오기`,
+      bd: (n, d) => `🎂 ${n} 태어난 지 ${d}일`, refund: '↩️ 없어진 가구 돌려받음', neck: '💆 목 풀기 — 아침·저녁 다 채움', romi: '👑 로미 선물 — 살 때 쓴 코인 돌려받음', pill: '💊 약', egg: (n) => `🛒 ${n}`, bg: (n) => `🛒 장소: ${n}`, berry: (n) => `🛒 열매: ${n}`, deco: (n) => `🛒 가구: ${n}`, who: (n) => `🛒 ${n} 데려오기`,
       hg: { day: '🔤 오늘의 한글', chal: '🔤 한글 오늘의 도전', streak: '🔤 한글 7일 연속 선물', unit: (n) => `🔤 한글 승급 시험 (${n}단원)` },
       oldUp: '📦 기록을 시작하기 전에 받은 코인', oldDn: '📦 기록을 시작하기 전에 쓴 코인', other: '🪙 그 밖의 코인', empty: '아직 코인이 없어요. 오늘의 미션을 다 하면 🪙 1개!',
       note: '미션마다 🪙 1, 황금 스티커마다 🪙 3, 🔤 한글 놀이 · 🎂 생일 축하에도 받아요. 오른쪽 작은 숫자는 그때 가진 코인이에요.', days: ['일', '월', '화', '수', '목', '금', '토'], date: (m, d, w) => `${m}월 ${d}일 (${w})` },
     de: { head: 'Münz-Verlauf', now: 'Münzen jetzt', mission: '🎯 Tagesmission geschafft', gold: '🏅 Goldsticker', goldWait: '🏅 Goldsticker – kommt beim Öffnen des Zimmers',
-      bd: (n, d) => `🎂 ${n}: ${d}. Tag`, refund: '↩️ Möbel zurückerstattet', romi: '👑 Romi-Geschenk – Münzen zurück', pill: '💊 Medizin', egg: (n) => `🛒 ${n}`, bg: (n) => `🛒 Ort: ${n}`, berry: (n) => `🛒 Beere: ${n}`, deco: (n) => `🛒 Möbel: ${n}`, who: (n) => `🛒 ${n} abgeholt`,
+      bd: (n, d) => `🎂 ${n}: ${d}. Tag`, refund: '↩️ Möbel zurückerstattet', neck: '💆 Nacken lockern – morgens & abends geschafft', romi: '👑 Romi-Geschenk – Münzen zurück', pill: '💊 Medizin', egg: (n) => `🛒 ${n}`, bg: (n) => `🛒 Ort: ${n}`, berry: (n) => `🛒 Beere: ${n}`, deco: (n) => `🛒 Möbel: ${n}`, who: (n) => `🛒 ${n} abgeholt`,
       hg: { day: '🔤 Hangul: Tageslektion', chal: '🔤 Hangul: Tages-Challenge', streak: '🔤 Hangul: 7 Tage am Stück', unit: (n) => `🔤 Hangul: Prüfung Einheit ${n}` },
       oldUp: '📦 Vor dem Verlauf bekommen', oldDn: '📦 Vor dem Verlauf ausgegeben', other: '🪙 Sonstige', empty: 'Noch keine Münzen. Tagesmission schaffen = 🪙 1!',
       note: 'Pro Mission 🪙 1, pro Goldsticker 🪙 3, dazu 🔤 Hangul-Spiel und 🎂 Jubiläen. Die kleine Zahl rechts = Münzen danach.', days: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], date: (m, d, w) => `${d}.${m}. (${w})` },
@@ -710,7 +710,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
     for (const v of Object.values(clog)) {
       if (!Array.isArray(v) || typeof v[1] !== 'number') continue;
       const [t, n, why = ''] = v, [a, b, c] = String(why).split(':');
-      const w = a === 'pill' ? C.pill : a === 'hangul' ? (b === 'unit' ? C.hg.unit(c) : C.hg[b] || C.hg.day) : a === 'refund' ? C.refund : a === 'romi' ? C.romi : a === 'bd' ? C.bd(SET.name(b, lg), c) : a === 'egg' ? C.egg(((n) => (/알|Ei$/.test(n) ? n : n + (de ? '-Ei' : ' 알')))(SET.eggName(b, lg))) : a === 'bg' ? C.bg(bgs[b] ? bgs[b][de ? 2 : 1] : b)
+      const w = a === 'pill' ? C.pill : a === 'hangul' ? (b === 'unit' ? C.hg.unit(c) : C.hg[b] || C.hg.day) : a === 'refund' ? C.refund : a === 'neck' ? C.neck : a === 'romi' ? C.romi : a === 'bd' ? C.bd(SET.name(b, lg), c) : a === 'egg' ? C.egg(((n) => (/알|Ei$/.test(n) ? n : n + (de ? '-Ei' : ' 알')))(SET.eggName(b, lg))) : a === 'bg' ? C.bg(bgs[b] ? bgs[b][de ? 2 : 1] : b)
         : a === 'berry' ? C.berry(((x) => (x ? x[de ? 3 : 2] : b))(FS.BERRIES.find((x) => x[0] === b))) : a === 'deco' ? C.deco(deco(b, c)) : a === 'who' ? C.who(SET.name(b, lg)) : C.other;
       rows.push({ t: Number(t) || 0, n, w });
     }
