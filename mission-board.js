@@ -21,6 +21,7 @@
       offDone: '🏖️ 쉬는 날로 표시했어요', offUndone: '쉬는 날 표시를 지웠어요', delHint: '지울 스티커를 누르세요', delDone: '완료', delToast: '스티커를 지웠어요', undo: '되돌리기',
       goldGot: '🏅 황금 스티커를 받았어요!', todayHint: '⭐ 오늘 미션을 다 하면 여기에 스티커가 붙어요!', rest: '🏖️ 오늘은 미션 없는 날이에요',
       yday: '🌙 어제 미션 다 했는데 깜빡했어요', ydayTitle: '🌙 어제 미션 선물', extra: (n) => `🏅 ${n}개 더 모았어요 (새 판으로 넘어가요)`, offLong: '오늘 칸을 꾹 누르면 쉬는 날 (아플 때)',
+      amTitle: '☀️ 아침 미션', amHow: '다 하면 친구들이 일어나요', amAwake: '🌞 친구들이 일어났어요!', amDone: '🌞 아침 미션 끝! 방 친구들이 일어났어요',
     },
     de: {
       msTitle: '🎯 Tagesmission', msGot: '✅ Heute schon einen Missions-Sticker bekommen!', msClaim: '🎁 Geschenk öffnen!', lock: '🔒 ', tapBox: 'Tipp dreimal aufs Geschenk!',
@@ -30,12 +31,16 @@
       offDone: '🏖️ Als Pausentag eingetragen', offUndone: 'Pausentag entfernt', delHint: 'Tippe auf einen Sticker zum Löschen', delDone: 'Fertig', delToast: 'Sticker gelöscht', undo: 'Rückgängig',
       goldGot: '🏅 Goldsticker bekommen!', todayHint: '⭐ Alle Missionen schaffen – dann klebt hier der Sticker!', rest: '🏖️ Heute keine Missionen',
       yday: '🌙 Gestern alles geschafft, nur vergessen', ydayTitle: '🌙 Geschenk von gestern', extra: (n) => `🏅 ${n} mehr gesammelt (zählen für die nächste Runde)`, offLong: 'Heute-Feld lang drücken = Pausentag (krank)',
+      amTitle: '☀️ Morgen-Mission', amHow: 'Dann wachen alle auf', amAwake: '🌞 Alle sind wach!', amDone: '🌞 Morgen-Mission geschafft! Alle sind wach',
     },
   };
   // 색은 각 앱이 바꿀 수 있게 변수로 (--mb-k1/k2 = 아이 색, --mb-kc = 진한 글자색)
   const css = `
 .mb { --mb-k1: #FFE08A; --mb-k2: #FFB46B; --mb-kc: #A86400; --mb-surface: #fff; --mb-soft: #FFF4E4; --mb-line: #F0D9B8; --mb-muted: #9A7A5A; --mb-done: #4CBE8C;
   --mb-font: inherit; font-family: inherit; }
+.mb-am { margin-bottom: 10px; padding: 10px 12px; border-radius: 18px; background: #FFF6D2; }
+.mb-am.all { background: #EAF8F0; }
+.mb-am .mb-tile { min-height: 64px; }
 .mb-ms { margin-bottom: 14px; padding: 12px; border-radius: 18px; background: var(--mb-soft); }
 .mb-ms-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-family: var(--mb-font); font-size: 1.1em; }
 .mb-ms-h span { color: var(--mb-muted); font-size: .85em; }
@@ -160,6 +165,16 @@
       const labels = FS.WEEK_LABEL[lang()] || FS.WEEK_LABEL.ko;
       const reward = (o.reward ? o.reward() : (G.c && G.c.reward)) || '';
       wrap.classList.toggle('del', del);
+      // ☀️ 아침 미션 (우리 가족 아이만): 다 하면 포켓몬 방 친구들이 일어남 — stickers-shared.js MORNING
+      const AM = FS.morningState ? FS.morningState(kd(), k, day) : null;
+      const am = !del && AM && AM.total ? el('div', { class: 'mb-am' + (AM.all ? ' all' : '') }, el('div', { class: 'mb-ms-h' }, el('b', { text: L().amTitle }), el('span', { text: AM.all ? L().amAwake : L().amHow })),
+        el('div', { class: 'mb-tiles', style: `--n:${AM.total}` }, ...AM.list.map((x) => el('button', { type: 'button', class: 'mb-tile' + (AM.day[x.id] ? ' done' : ''), onclick: () => {
+          if (keyOf(new Date()) !== day) { render(); return; }
+          const on = !AM.day[x.id];
+          W(['mdone', day, x.id], on ? true : null); snd.tap(on ? 3 : 1);
+          render();
+          if (on && AM.done + 1 === AM.total) setTimeout(() => { snd.tada(); toast(L().amDone); }, 300);
+        } }, el('span', { class: 'e', html: FS.missionIconHTML ? FS.missionIconHTML(x) : FS.missionIcon(x) }), el('span', { class: 't', text: FS.missionLabel(x, lang()) }))))) : null;
       // 오늘의 미션
       const ms = del ? el('div', { class: 'mb-delbar' }, el('span', { text: L().delHint }), el('button', { type: 'button', class: 'mb-btn', text: L().delDone, onclick: () => setDelete(false) }))
         : el('div', { class: 'mb-ms' }, el('div', { class: 'mb-ms-h' }, el('b', { text: L().msTitle }), el('span', { text: `${M.done} / ${M.total}` })),
@@ -211,7 +226,7 @@
         el('button', { type: 'button', class: 'mb-btn', text: L().newBoard, onclick: () => guard(() => { if (o.askNewBoard !== false && !confirm(L().newAsk)) return; const g = FS.goldState(kd(), k); W(['cfg', 'start'], g.nextStart || Date.now()); render(); }) }),
         G.extra ? el('p', { class: 'mb-hint', text: L().extra(G.extra) }) : null)
         : el('p', { class: 'mb-hint', text: Wk.all && Wk.gold ? L().weekGold : Wk.days.some((x) => x.status === 'today') ? `${L().offHint} · ${L().offLong}` : L().offHint });
-      wrap.replaceChildren(ms, golds, el('div', { class: 'mb-rw' }, '🎁 ', reward ? el('b', { text: reward }) : L().noReward, ` · 🏅 ${G.count}/${G.need}`),
+      wrap.replaceChildren(...[am, ms].filter(Boolean), golds, el('div', { class: 'mb-rw' }, '🎁 ', reward ? el('b', { text: reward }) : L().noReward, ` · 🏅 ${G.count}/${G.need}`),
         el('div', { class: 'mb-head' }, el('b', { text: L().week }), el('span', { text: `⭐ ${Wk.count} / 7` })), board, foot);
     }
     // 🌙 어제 미션을 다 했는데 선물 상자를 깜빡: 다음 날 낮 12시 전까지 부모가 대신 (어제 칸에 스티커)

@@ -445,19 +445,27 @@
      kids.{k}.mdone.{YYYY-MM-DD} = { [미션 id]: true, got?: 받은 스티커 id, off?: 쉬는 날, sick?: 아픈 날(일정에서 자동) } */
   const MISSIONS = {
     brushAM: ['🪥', '아침 양치', 'Zähne putzen (morgens)'], brushPM: ['🌙', '저녁 양치', 'Zähne putzen (abends)'],
-    bag: ['🎒', '가방 챙기기', 'Schultasche packen'], study: ['📚', '공부', 'Lernen'], dress: ['👗', '혼자 옷 입기', 'Allein anziehen'],
+    bag: ['🎒', '가방 정리', 'Schultasche aufräumen'], study: ['📚', '공부', 'Lernen'], dress: ['👗', '혼자 옷 입기', 'Allein anziehen'],
     toys: ['🧸', '장난감 정리', 'Spielzeug aufräumen'], clothes: ['🧺', '벗은 옷 정리', 'Kleidung wegräumen'],
     read: ['📖', '책 읽기', 'Lesen'], music: ['🎹', '악기 연습', 'Instrument üben'], bed: ['🛏️', '이불 정리', 'Bett machen'],
     table: ['🍽️', '식탁 정리 돕기', 'Tisch abräumen'], shoes: ['👟', '신발 정리', 'Schuhe aufräumen'],
     sleep12: ['🌙', '어젯밤 12시 전에 잠', 'Gestern vor 0 Uhr geschlafen'], bedSleep: ['🛏️', '어젯밤 침대에서 잠', 'Gestern im Bett eingeschlafen'],
-    sport: ['🏃', '운동', 'Sport'], deutsch: ['📝', '독일어 공부', 'Deutsch lernen'], noBeer: ['🧃', '술 안 마시기', 'Kein Alkohol'],
+    sleep: ['😴', '잠자기', 'Schlafen gehen'], sport: ['🏃', '운동', 'Sport'], deutsch: ['📝', '독일어 공부', 'Deutsch lernen'], noBeer: ['🧃', '술 안 마시기', 'Kein Alkohol'],
   };
   const MISSION_DEFAULT = {
-    davin: [{ id: 'brushAM' }, { id: 'bag', wd: true }, { id: 'study' }, { id: 'toys' }, { id: 'clothes' }],
-    arin: [{ id: 'brushAM' }, { id: 'dress' }, { id: 'toys' }, { id: 'clothes' }],
+    davin: [{ id: 'bag', wd: true }, { id: 'clothes' }, { id: 'study' }, { id: 'sleep' }], // 2026-12-05 엄마: 아침 미션(양치 · 옷 입기)은 따로
+    arin: [{ id: 'bag', wd: true }, { id: 'clothes' }, { id: 'sleep' }],
     mom: [{ id: 'sleep12' }, { id: 'sport' }, { id: 'deutsch' }],
     dad: [{ id: 'bedSleep' }, { id: 'sport' }, { id: 'noBeer' }],
   };
+  /* ☀️ 아침 미션 (2026-12-05 엄마: 아침저녁으로 포켓몬에 매달림): 다 하면 방 친구들이 일어남. 스티커 미션과 따로 — 같은 mdone.{날짜} 에 체크.
+     쉬는 날 · 아픈 날은 그냥 일어남. 우리 가족 아이만 (주간 미션 앱의 다른 가족은 없음) */
+  const MORNING = { davin: ['brushAM', 'dress'], arin: ['brushAM', 'dress'] };
+  function morningState(kidData, k, key) {
+    const list = (MORNING[k] || []).map((id) => ({ id })), day = (kidData && kidData.mdone && kidData.mdone[key]) || {};
+    const done = list.filter((x) => day[x.id]).length;
+    return { list, day, done, total: list.length, all: done === list.length, skip: !!(day.off || day.sick) };
+  }
   const missionsOf = (kidData, k) => ((kidData && Array.isArray(kidData.missions)) ? kidData.missions : (MISSION_DEFAULT[k] || [])).filter((x) => x && x.id);
   const dowOf = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
   const isWeekday = (key) => { const w = dowOf(key); return w >= 1 && w <= 5; };
@@ -562,6 +570,7 @@
     noBeer: `<path d="M40 20V6h8" fill="none" stroke="#FF6F91" stroke-width="4"/><rect x="16" y="18" width="32" height="40" rx="6" fill="#FFB15C" ${ST}/>`
       + `<path d="M16 26h32" ${ST}/><circle cx="32" cy="46" r="7" fill="#FF7A45"/><path d="M32 39q2-4 5-4" stroke="#5FBF6A" stroke-width="2.5" fill="none"/>` + mFace(32, 33, .62),
   };
+  MISSION_SVG.sleep = MISSION_SVG.bedSleep; // 😴 잠자기 = 침대에서 쿨쿨
   const missionIconHTML = (x) => (MISSION_SVG[x.id] ? `<svg class="mi" viewBox="0 0 64 64" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">${MISSION_SVG[x.id]}</svg>` : `<span class="mi-e">${String(missionIcon(x)).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</span>`); // 직접 쓴 미션 이모지는 글자로만
   const missionLabel = (x, lang) => (MISSIONS[x.id] ? MISSIONS[x.id][lang === 'de' ? 2 : 1] : (x.src && x.src !== lang && x.tr ? x.tr : (x.text || '')));
 
@@ -581,5 +590,5 @@
 
   window.FamilyStickers = { TT_TIMES, TT_DEFAULT, SUBJECTS, ttOf, weekCompletesWithOff, monsterSVG, fairySVG, stickerSVG, STICKER_N, giftSVG, bigSVG, WHY, tone, SND, cfgOf, stickersOf, boardOf, progressOf,
     BASE, ROOM, PING, charSet, DEX, POKE_N, pokeName, pokeArt, pokeWalk, pokeStage, pokeNext, BERRIES, favBerry, EGGS, START_EGGS, EGG_PRICE, eggHTML, hatchPick, newRewardD, rewardText, rewardItem, rewardIcon, rewardLabel, rewardSVG,
-    MISSIONS, MISSION_DEFAULT, missionsOf, missionsOn, missionState, missionIcon, missionIconHTML, missionLabel, isWeekday, weekKeys, weekState, WEEK_LABEL, weekCompletesToday, goldState };
+    MISSIONS, MISSION_DEFAULT, MORNING, morningState, missionsOf, missionsOn, missionState, missionIcon, missionIconHTML, missionLabel, isWeekday, weekKeys, weekState, WEEK_LABEL, weekCompletesToday, goldState };
 })();

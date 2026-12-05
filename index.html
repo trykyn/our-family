@@ -3130,7 +3130,7 @@ textarea.field { height: auto; min-height: 84px; padding: 10px 14px; resize: ver
     // 🏠 포켓몬 방 (poke-room.js — 우리집 한눈에와 같이 씀)
     if (roomCtl && roomCtl.k !== k) { roomCtl.destroy(); roomCtl = null; }
     if (kidTab === 'room' && window.PokeRoom) {
-      if (!roomCtl) { roomCtl = window.PokeRoom.mount($('#kid-room'), { kid: k, lang: () => lang, data: () => kidOf(k), write: (path, v) => kidsWrite([k, ...path], v), snd: SND }); roomCtl.k = k; }
+      if (!roomCtl) { roomCtl = window.PokeRoom.mount($('#kid-room'), { kid: k, lang: () => lang, data: () => kidOf(k), write: (path, v) => kidsWrite([k, ...path], v), snd: SND, guard: parentOnly }); roomCtl.k = k; }
       else roomCtl.update();
     } else if (roomCtl) { roomCtl.destroy(); roomCtl = null; }
     $('#kid-cfg-btn').hidden = kidTab !== 'stickers';

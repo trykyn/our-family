@@ -136,7 +136,7 @@
       caught: (n) => `🤧 ${iga(n)} 감기에 걸렸어요! 💊 약을 주세요`, bathCure: (n) => `🛁 ${iga(n)} 깨끗해지니 감기도 다 나았어요!`, berryLimit: (n) => `🍓 열매는 하루에 ${n}개까지 살 수 있어요. 내일 또 와요!`, berryToday: (a, n) => `오늘 ${a} / ${n}개`, achoo: '에취! 🤧', dirty: '🛁 목욕할 친구가 있어요. 🧼 비누로 씻겨 줘요',
       wishPlay: (n) => `💭 ${iga(n)} ⚽ 공놀이 하고 싶대요!`, wishBerry: (n, b) => `💭 ${iga(n)} ${b} 먹고 싶대요!`, wishHint: '💭 소원이 있는 친구가 있어요. 눌러 봐요', wishDone: (n) => `🌟 ${n}의 소원을 들어줬어요! 하트 +1`,
       age: (d) => (d ? `🎂 태어난 지 ${d}일` : '🎂 오늘 태어났어요'), party: (n, d, c) => `🎂 ${iga(n)} 태어난 지 ${d}일! 축하 선물 🪙 ${c}`, cheer: (ic, t) => `${ic} ${t} 했어?`,
-      yay: '미션 다 했어! 최고! 🎉', allDone: '🎉 오늘 미션 다 했어요! 친구들이 신났어요', pills: '💊 약', pillTip: '아픈 친구에게 주면 바로 나아요', bought: '💊 약을 샀어요',
+      yay: '미션 다 했어! 최고! 🎉', allDone: '🎉 오늘 미션 다 했어요! 친구들이 신났어요', restAm: '쿨쿨… 친구들이 아직 자요', restAmHow: '☀️ 아침 미션을 다 하면 일어나요!', restTired: '오늘 놀이 시간 끝! 친구들이 낮잠 자요', restBye: '내일 또 놀자 👋', more10: '🔒 10분 더 (엄마 · 아빠)', play2: '⏳ 놀이 시간이 2분 남았어요', pills: '💊 약', pillTip: '아픈 친구에게 주면 바로 나아요', bought: '💊 약을 샀어요',
     },
     de: {
       pickTitle: '🥚 Such dir ein Ei aus!', pickSub: 'Füttere es mit Beeren, dann schlüpft ein Pokémon', shop: 'Laden', close: 'Schließen',
@@ -160,7 +160,7 @@
       caught: (n) => `🤧 ${n} hat sich erkältet! Gib 💊 Medizin`, bathCure: (n) => `🛁 ${n} ist sauber – und die Erkältung ist weg!`, berryLimit: (n) => `🍓 Höchstens ${n} Beeren pro Tag. Morgen wieder!`, berryToday: (a, n) => `Heute ${a} / ${n}`, achoo: 'Hatschi! 🤧', dirty: '🛁 Jemand muss baden. Nimm die 🧼 Seife',
       wishPlay: (n) => `💭 ${n} will ⚽ Ball spielen!`, wishBerry: (n, b) => `💭 ${n} möchte ${b}!`, wishHint: '💭 Jemand hat einen Wunsch. Tipp es an', wishDone: (n) => `🌟 Wunsch von ${n} erfüllt! +1 Herz`,
       age: (d) => (d ? `🎂 ${d} Tage alt` : '🎂 Heute geschlüpft'), party: (n, d, c) => `🎂 ${n} ist ${d} Tage alt! Geschenk 🪙 ${c}`, cheer: (ic, t) => `${ic} ${t} schon gemacht?`,
-      yay: 'Mission geschafft! Super! 🎉', allDone: '🎉 Heute alle Missionen geschafft! Alle freuen sich', pills: '💊 Medizin', pillTip: 'Macht Kranke sofort gesund', bought: '💊 Medizin gekauft',
+      yay: 'Mission geschafft! Super! 🎉', allDone: '🎉 Heute alle Missionen geschafft! Alle freuen sich', restAm: 'Psst… alle schlafen noch', restAmHow: '☀️ Erst die Morgen-Mission, dann wachen sie auf!', restTired: 'Spielzeit für heute vorbei! Alle machen ein Nickerchen', restBye: 'Morgen spielen wir weiter 👋', more10: '🔒 10 Minuten mehr (Mama · Papa)', play2: '⏳ Noch 2 Minuten Spielzeit', pills: '💊 Medizin', pillTip: 'Macht Kranke sofort gesund', bought: '💊 Medizin gekauft',
     },
   };
   // 💖 티니핑 방(아린)에서 바뀌는 글
@@ -203,6 +203,16 @@
   };
   const DECO_GONE = { ribbon: 2, crown: 4, dress: 4, ballet: 3, wand: 2, gem: 3 }; // 뺀 가구: 이미 샀으면 코인 돌려줌
   const css = `
+.pr-rest { position: absolute; inset: 0; z-index: 990; display: grid; place-items: center; padding: 16px; border-radius: 18px; background: rgba(30, 26, 60, .55); }
+.pr-rest[hidden] { display: none; }
+.pr-rest-card { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 340px; padding: 18px 20px; border-radius: 22px; background: #FFFBF2; color: #3A2A1A; text-align: center; box-shadow: 0 16px 40px -14px rgba(0,0,0,.45); }
+.pr-rest-card b { font-size: 1.2em; } .pr-rest-card p { margin: 0; color: #7A6A58; font-weight: 700; }
+.pr-rest-zz { width: 54px; height: 54px; color: #8E7CFF; animation: pr-rub 1.4s ease-in-out infinite alternate; } .pr-rest-zz .pi { width: 100%; height: 100%; display: block; }
+.pr-rest-ms { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.pr-rest-ms span { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px 5px 6px; border-radius: 999px; background: #F3EBDD; font-weight: 700; font-size: .9em; }
+.pr-rest-ms span.on { background: #E2F5E8; color: #2E7D4A; } .pr-rest-ms span.on::after { content: '✓'; }
+.pr-rest-ms i { width: 24px; height: 24px; display: inline-grid; place-items: center; font-style: normal; } .pr-rest-ms i svg { width: 100%; height: 100%; }
+.pr-rest-more { margin-top: 6px; border: 0; border-radius: 12px; padding: 8px 14px; font: inherit; font-weight: 700; background: #EFE6FF; color: #5B3FB8; cursor: pointer; }
 .pr { --pr-s: 1; position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .pr-room { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; touch-action: pan-y; /* 방 빈 곳을 밀면 창이 스크롤됨 (포켓몬·가구는 touch-action: none 이라 그대로 끌림) */
   background: linear-gradient(#FFF4E0 0 52%, #E8B27A 52% 53.2%, #D9A066 53.2%); box-shadow: inset 0 0 0 3px rgba(0,0,0,.06); }
@@ -647,13 +657,14 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
     } catch {}
   }
   try { if (window.speechSynthesis) window.speechSynthesis.getVoices(); } catch {} // 목소리 목록 미리 불러 두기
-  const isNight = () => { const h = new Date().getHours(); return h >= 20 || h < 7; };
+  const PLAY_MS = 10 * 60e3, PLAY_KIDS = ['davin', 'arin']; // ⏳ 하루 놀이 시간 (2026-12-05 엄마: 10분)
+  const isNight = () => { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); return m >= 19 * 60 + 40 || m < 7 * 60; }; // 19:40 잠 (2026-12-05 엄마)
   const pad = (n) => String(n).padStart(2, '0');
   const dayKey = (t) => { const x = new Date(t); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
   const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
     h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; // 비슷한 글자도 고르게 흩어지게
-  // 🍚 밥 때: 아침 7–12 · 점심 12–17 · 저녁 17–20 (밤엔 잠)
-  function slotOf(t) { const d = new Date(t), h = d.getHours(); if (h < 7 || h >= 20) return null; const i = h < 12 ? 0 : h < 17 ? 1 : 2; d.setHours([7, 12, 17][i], 0, 0, 0); return { key: `${dayKey(t)}-${i}`, start: +d }; }
+  // 🍚 밥 때: 점심 12–17 · 저녁 17–19:40 (아침엔 없음 — 2026-12-05 엄마: 등교 전에 매달리지 않게. 밤엔 잠)
+  function slotOf(t) { const d = new Date(t), h = d.getHours(); if (h < 12 || h * 60 + d.getMinutes() >= 19 * 60 + 40) return null; const i = h < 12 ? 0 : h < 17 ? 1 : 2; d.setHours([7, 12, 17][i], 0, 0, 0); return { key: `${dayKey(t)}-${i}`, start: +d }; }
   const nightKey = () => dayKey(Date.now() - 7 * 3600e3); // 밤 20시~아침 7시 = 그 저녁 날짜
   const CARE_START = new Date(2026, 10, 17).getTime(); // 목욕은 이날부터 셈 (전부 한꺼번에 꼬질꼬질해지지 않게)
   // 📖 도감 카드 (도감에서 만난 친구를 누르면 크게): 포켓몬 정보는 poke/info.json (PokeAPI 에서 받아 둔 것 — 분류 · 설명 · 키 · 몸무게 · 타입)
@@ -859,7 +870,8 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
     const msg = el('p', { class: 'pr-msg' });
     const panel = el('div', { class: 'pr-panel', hidden: '' });
     if (SET.room === 'princess') roomEl.append(el('div', { class: 'pr-cur l' }), el('div', { class: 'pr-cur r' }));
-    const wrap = el('div', { class: 'pr' + (SET.room ? ` ${SET.room} smooth` : '') }, roomEl, toolRow, berryRow, el('div', { class: 'pr-bar' }, btnLight, coinEl, btnShop, btnDex), msg, panel);
+    const restEl = el('div', { class: 'pr-rest', hidden: '' }); // 😴 늦잠 · 낮잠: 방 전체를 덮음 (누르기 · 가게 다 쉼)
+    const wrap = el('div', { class: 'pr' + (SET.room ? ` ${SET.room} smooth` : '') }, roomEl, toolRow, berryRow, el('div', { class: 'pr-bar' }, btnLight, coinEl, btnShop, btnDex), msg, panel, restEl);
     root.replaceChildren(wrap);
     let feeding = '', open = '', alive = true, scale = 1, armed = '', grantAt = 0, msgUntil = 0;
     const monEls = new Map(), decoEls = new Map(), pooEls = new Map();
@@ -907,7 +919,47 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
     const placeNow = () => { const b = pk().bg; return b && BGP[b] && (pk().bgs || {})[b] ? b : 'base'; };
     const decoData = () => (curPlace === 'base' ? pk().deco : (pk().pdeco || {})[curPlace]) || {};
     const decoPath = (key) => (curPlace === 'base' ? ['deco', key] : ['pdeco', curPlace, key]);
-    const local = { care: {}, pc: {}, wk: '', ch: null, lo: null, loAt: 0, bd: {}, wish: '' }; // 방금 쓴 것 (가족 문서가 돌아오기 전에도 바로 보이게)
+    const local = { care: {}, pc: {}, wk: '', ch: null, lo: null, loAt: 0, bd: {}, wish: '', pt: null }; // 방금 쓴 것 (가족 문서가 돌아오기 전에도 바로 보이게)
+    // ☀️ 늦잠 · ⏳ 하루 놀이 시간 (2026-12-05 엄마: 아침저녁으로 포켓몬에 매달림) — 다빈 · 아린만
+    //   아침 미션(양치 · 옷 입기)을 다 해야 친구들이 일어남. 하루 10분 놀면 낮잠 (엄마 · 아빠 확인으로 10분 더).
+    //   room.pt = { d: 날짜, ms: 오늘 논 시간, x: 더 준 시간 } — 방이 보이고 친구들이 깨어 있을 때만 셈
+    const gated = !!(FS.morningState && PLAY_KIDS.includes(o.kid));
+    let ptAt = 0, ptSaved = 0;
+    const ptOf = () => { const t = dayKey(Date.now()), a = pk().pt || {}, b = local.pt || {}, p = a.d === t ? a : {}, q = b.d === t ? b : {};
+      return { d: t, ms: Math.max(p.ms || 0, q.ms || 0), x: Math.max(p.x || 0, q.x || 0) }; };
+    const playLeft = () => { const p = ptOf(); return PLAY_MS + p.x - p.ms; };
+    function restOf() {
+      if (!gated || isNight()) return '';
+      const M = FS.morningState(o.data(), o.kid, dayKey(Date.now()));
+      if (M.total && !M.all && !M.skip) return 'morning';
+      return playLeft() <= 0 ? 'tired' : '';
+    }
+    const asleep = () => isNight() || !!restOf();
+    function tickPlay() {
+      const now = Date.now(), dt = ptAt && now - ptAt < 4000 ? now - ptAt : 0; ptAt = now; // 안 보이던 사이는 안 셈
+      if (!gated || !dt || asleep()) return;
+      const p = ptOf(), before = PLAY_MS + p.x - p.ms; p.ms += dt; local.pt = p;
+      const left = PLAY_MS + p.x - p.ms;
+      if (before > 120e3 && left <= 120e3 && left > 0) say(L().play2);
+      if (left <= 0 || now - ptSaved > 15e3) { ptSaved = now; W(['pt'], p); }
+      if (left <= 0) { feeding = ''; renderAll(); }
+    }
+    function renderRest() {
+      const r = restOf();
+      restEl.hidden = !r; wrap.classList.toggle('resting', !!r);
+      if (!r) { restEl._k = ''; return; }
+      if (open) { open = ''; renderPanel(); }
+      const M = r === 'morning' ? FS.morningState(o.data(), o.kid, dayKey(Date.now())) : null, key = r + lang() + (M ? M.done : '') + !!o.guard;
+      if (restEl._k === key) return;
+      restEl._k = key;
+      const lg = lang() === 'de' ? 'de' : 'ko';
+      restEl.replaceChildren(el('div', { class: 'pr-rest-card' }, el('div', { class: 'pr-rest-zz', html: ICON.zz }),
+        el('b', { text: r === 'morning' ? L().restAm : L().restTired }), el('p', { text: r === 'morning' ? L().restAmHow : L().restBye }),
+        M ? el('div', { class: 'pr-rest-ms' }, ...M.list.map((x) => el('span', { class: M.day[x.id] ? 'on' : '' }, el('i', { html: FS.missionIconHTML ? FS.missionIconHTML(x) : FS.missionIcon(x) }), FS.missionLabel(x, lg)))) : null,
+        r === 'tired' && o.guard ? el('button', { type: 'button', class: 'pr-rest-more', text: L().more10, onclick: () => o.guard(() => {
+          const p = ptOf(); p.x += PLAY_MS; local.pt = p; ptSaved = Date.now(); W(['pt'], p); renderAll();
+        }) }) : null));
+    }
     const care = (id) => { const s = (pk().care || {})[id] || {}, l = local.care[id] || {}, c = {}; for (const f of ['e', 'p', 'b', 's', 'm', 'k', 'j']) c[f] = Math.max(s[f] || 0, l[f] || 0); return c; };
     function setCare(id, patch) { const v = Object.fromEntries(Object.entries({ ...care(id), ...patch }).filter(([, t]) => t)); local.care[id] = v; W(['care', id], v); }
     const lightsOff = () => isNight() && (Date.now() - local.loAt < 8000 ? local.lo : pk().lo) === nightKey();
@@ -1011,7 +1063,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
     }
     // 아침 첫 인사 (방을 처음 열거나, 켜 둔 아이패드를 아침에 처음 만질 때). 이틀 넘게 못 봤으면 "보고 싶었어요"
     function greet() {
-      if (!alive || isNight() || !root.offsetParent || !awake()) return;
+      if (!alive || asleep() || !root.offsetParent || !awake()) return;
       const t = dayKey(Date.now()), wk = [pk().wk || '', local.wk].sort().pop();
       if (wk >= t) return;
       local.wk = t; W(['wk'], t);
@@ -1034,7 +1086,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
     const homeMons = () => { const h = new Set(homeIds()); return mons().filter((m) => h.has(m.id)); };
     // 💭 오늘의 소원: 방 친구 한 마리, ⚽ 공놀이 또는 좋아하는 열매 (그 열매가 있을 때만)
     function wishOf() {
-      if (isNight()) return null;
+      if (asleep()) return null;
       const d = dayKey(Date.now());
       if (pk().wish === d || local.wish === d) return null;
       const ms = homeMons().filter((m) => hatched(m) && !sickOf(m)).sort((a, b) => hash(a.id + d + 'w') - hash(b.id + d + 'w'));
@@ -1104,7 +1156,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
     // ⚽ 공놀이: 공이 떨어진 곳으로 가까운 친구가 쫓아가서 세 번 뻥
     let ball = null;
     function throwBall(x, y, who) {
-      if (isNight()) return;
+      if (asleep()) return;
       if (ball) ball.el.remove();
       x = Math.min(92, Math.max(8, x)); y = Math.min(95, Math.max(62, y));
       const b = el('span', { class: 'pr-ball', html: ICON.ball, style: `left:${x}%;top:${y}%;z-index:${10 + Math.round(y)}` });
@@ -1141,7 +1193,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
 
     // ── 3단계: 🎂 태어난 날 세기 · 오늘 미션 응원 ──
     function party() {
-      if (!alive || isNight() || !root.offsetParent) return;
+      if (!alive || asleep() || !root.offsetParent) return;
       const all = pk().mons || {}, bd = pk().bd || {}, now = Date.now();
       for (const id of Object.keys(all)) {
         const m = all[id];
@@ -1206,7 +1258,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
         }
         if (nexts.length) { /* 위에서 그림 */ } else if (SET.friend) rows.push(...bar(f % FRIEND, FRIEND, 'heart', lv >= 3 ? (de ? `💗${lv} Beste Freunde` : `💗${lv} 단짝`) : `💗${lv} → 💗${lv + 1}`));
         else rows.push(...bar(1, 1, 'star', de ? '⭐ Letzte Entwicklung!' : '⭐ 최종 진화!', `💖 ${f}`));
-        if (!isNight()) {
+        if (!asleep()) {
           const nd = needOf(m), sk = sickOf(m), w = wishOf(), chip = (ic, ok, a, b) => el('span', { class: ok ? '' : 'pc-no' }, icon(ic), ok ? a : b);
           rows.push(el('div', { class: 'pc-st' }, chip('rice', nd !== 'eat', de ? 'Satt' : '배불러요', de ? 'Hunger' : '배고파요'), chip('heart', nd !== 'pet', de ? 'Fröhlich' : '기분 좋아요', de ? 'Streicheln!' : '쓰다듬어 줘요'),
             chip('bath', !dirtyOf(m), de ? 'Sauber' : '깨끗해요', de ? 'Baden!' : '씻고 싶어요'), sk ? chip('sick', false, '', de ? 'Krank' : '아파요') : null,
@@ -1407,7 +1459,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
     }
     function grants() {
       const start = pk().start;
-      if (!alive || !start || Date.now() - grantAt < 3000) return;
+      if (!alive || !start || Date.now() - grantAt < 3000 || restOf()) return;
       const golds = Object.entries((o.data() && o.data().golds) || {}).filter(([, g]) => g && (g.at || 0) >= start).map(([w]) => w).sort();
       const gp = pk().gp || {}, todo = golds.filter((w) => !gp[w]);
       if (todo.length) {
@@ -1527,7 +1579,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
       showCard(m); // 🃏 상태 카드
       const w = wishOf();
       if (sickOf(m)) say(L().sickSay(name(m.p)));
-      else if (w && w.id === m.id && !isNight() && !needOf(m)) say(w.kind === 'play' ? L().wishPlay(name(m.p)) : L().wishBerry(name(m.p), `${BERRY[w.berry][1]} ${bName(w.berry)}`));
+      else if (w && w.id === m.id && !asleep() && !needOf(m)) say(w.kind === 'play' ? L().wishPlay(name(m.p)) : L().wishBerry(name(m.p), `${BERRY[w.berry][1]} ${bName(w.berry)}`));
     }
     // 알이 깨어남: 정해진 포켓몬/티니핑(첫 알) 또는 랜덤
     function hatchEgg(e, m, x, y) {
@@ -1617,11 +1669,12 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
       if (!root.isConnected) return destroy();
       if (!root.offsetParent || document.hidden) return; // 안 보이면 쉼 (배터리)
       if (msgUntil && Date.now() > msgUntil) { msgUntil = 0; renderBar(); }
+      tickPlay();
       // 🤚 쓰다듬던 손이 남아 있으면 치움: 4초 넘게 안 문지른 손 · 주인이 없는 손
       const hands = new Set();
       for (const e of monEls.values()) if (e._pet) { if (Date.now() - e._pet.at > 4000) pet(e, 'end'); else hands.add(e._pet.hand); }
       for (const h of roomEl.querySelectorAll('.pr-hand:not(.ghost)')) if (!hands.has(h)) h.remove();
-      if (isNight()) return;
+      if (asleep()) return;
       if (Date.now() > cheerAt) cheer();
       petTip();
       const allM = pk().mons || {};
@@ -1659,7 +1712,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
     }
 
     function renderRoom() {
-      wrap.classList.toggle('night', isNight());
+      wrap.classList.toggle('night', asleep());
       const th = pk().bg, BG = BGS[SET.room ? 'pp' : 'pk']; // 🖼️ 산 배경
       for (const c of [...wrap.classList]) if (c.startsWith('th-') && c !== `th-${th}`) wrap.classList.remove(c);
       if (th && BG[th] && (pk().bgs || {})[th]) wrap.classList.add(`th-${th}`);
@@ -1691,16 +1744,16 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
         }
       }
       // 포켓몬 · 알
-      const all = Object.fromEntries(mons().map((m) => [m.id, m])), home = homeIds(), dark = lightsOff(), set = needy(), w = wishOf();
+      const all = Object.fromEntries(mons().map((m) => [m.id, m])), home = homeIds(), dark = lightsOff() || !!restOf(), set = needy(), w = wishOf();
       for (const [id, e] of monEls) if (!home.includes(id)) { if (e._pet) e._pet.hand.remove(); e.remove(); monEls.delete(id); }
       for (const id of home) {
         let e = monEls.get(id);
         if (!e) { e = monEl(id); monEls.set(id, e); roomEl.append(e); }
         if (!e._busy) setLook(e, all[id]);
         for (const z of e.querySelectorAll('.zz, .need')) z.remove();
-        if (isNight()) { if (!e._egg) e.append(dark ? el('span', { class: 'zz', html: ICON.zz }) : el('span', { class: 'need', html: ICON.yawn })); } // 불 켜 두면 하품
+        if (asleep()) { if (!e._egg) e.append(dark ? el('span', { class: 'zz', html: ICON.zz }) : el('span', { class: 'need', html: ICON.yawn })); } // 불 켜 두면 하품
         else { const ic = wantOf(all[id], set, w); if (ic) e.append(el('span', { class: 'need' + (ic.startsWith('w:') ? ' wish' : ''), html: ICON[ic.replace('w:', '')] })); }
-        e.classList.toggle('sick', sickOf(all[id])); e.classList.toggle('dirty', !isNight() && dirtyOf(all[id]));
+        e.classList.toggle('sick', sickOf(all[id])); e.classList.toggle('dirty', !asleep() && dirtyOf(all[id]));
         sizeImg(e);
       }
       // 🌙 불 끄면 침대가 있으면 두 마리까지 침대에서 쿨쿨
@@ -1739,12 +1792,12 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
     }
     function renderBar() {
       const sickNow = homeMons().some(sickOf); // 💊 약 버튼은 아픈 친구가 있을 때만
-      if (feeding && (TOOLS.includes(feeding) ? isNight() || (feeding === 'pill' && !sickNow) : !count(feeding))) feeding = ''; // 밤에는 돌보기 쉼
+      if (feeding && (TOOLS.includes(feeding) ? asleep() || (feeding === 'pill' && !sickNow) : !count(feeding))) feeding = ''; // 밤에는 돌보기 쉼
       const tools = TOOLS.filter((t) => t !== 'pill' || sickNow);
       toolRow.hidden = !awake();
       toolRow.style.setProperty('--n', tools.length);
       toolRow.replaceChildren(...tools.map((t) => el('button', { type: 'button', class: t === 'pill' ? 'pill' : '', 'aria-pressed': String(feeding === t), 'aria-label': L()[t], onclick: () => {
-        if (isNight()) { say(lightsOff() ? L().sleep : L().sleepy); return; }
+        if (asleep()) { say(lightsOff() || restOf() ? L().sleep : L().sleepy); return; }
         feeding = feeding === t ? '' : t; snd.tap(2); msgUntil = 0; renderBar();
       } }, el('span', { class: 'e', html: ICON[t] }), L()[t], t !== 'pill' ? null : count('pill') ? el('small', { text: `×${count('pill')}` }) : el('small', {}, icon('coin'), '1'))));
       btnLight.hidden = !isNight() || !awake();
@@ -1760,7 +1813,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
       btnShop.replaceChildren(icon('shop'), L().shop); btnShop.setAttribute('aria-pressed', String(open === 'shop'));
       btnDex.replaceChildren(icon('book'), `${SET.dex.filter((id) => seenSet().has(String(id))).length}/${SET.dex.length}`); btnDex.setAttribute('aria-pressed', String(open === 'dex'));
       if (!msgUntil || Date.now() > msgUntil) msg.replaceChildren(...rich(feeding === 'rice' ? L().riceHint : feeding === 'soap' ? L().soapHint : feeding === 'ball' ? L().ballHint : feeding === 'pill' ? L().pillHint : feeding ? L().feedHint(`${BERRY[feeding][1]} ${bName(feeding)}`)
-        : !mons().length ? '' : homeMons().some((m) => !hatched(m) && (m.q || (m.f || 0) >= EGG_NEED)) ? L().tapEgg : isNight() ? (lightsOff() || !awake() ? L().sleep : L().sleepy) : hint()));
+        : !mons().length ? '' : homeMons().some((m) => !hatched(m) && (m.q || (m.f || 0) >= EGG_NEED)) ? L().tapEgg : asleep() ? (lightsOff() || restOf() || !awake() ? L().sleep : L().sleepy) : hint()));
     }
     // 오늘 산 열매 수 (room.bb = { d: 날짜, n }) — 이 기기에서 방금 산 것도 바로 셈
     function berriesToday() { const t = dayKey(Date.now()), a = pk().bb || {}, b = local.bb || {}; return Math.max(a.d === t ? a.n || 0 : 0, b.d === t ? b.n || 0 : 0); }
@@ -1838,7 +1891,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
         panel.replaceChildren(el('h4', {}, el('span', { text: L().homeHead(home.length) }), closeB), grid, el('h4', {}, el('span', { text: L().dexHead(nSeen, SET.dex.length) })), dex);
       }
     }
-    function renderAll() { if (!alive) return; renderRoom(); renderBar(); renderPanel(); }
+    function renderAll() { if (!alive) return; renderRoom(); renderBar(); renderPanel(); renderRest(); }
     // 📖 도감 카드: 만난 친구를 누르면 크게 + 분류 · 타입 · 키 · 몸무게 · 도감 설명(포켓몬) · 진화/변신 · 좋아하는 열매 · 우리 방에서 함께한 날
     function chainOf(id) {
       if (SET.romi && SET.romi.has(id)) return [['romi'], SET.next('romi')];
@@ -1922,7 +1975,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
       throwBall(((ev.clientX - r.left) / r.width) * 100, ((ev.clientY - r.top) / r.height) * 100 + 4);
     });
     const timer = setInterval(wander, 1200);
-    const nightTimer = setInterval(() => { if (alive && root.offsetParent) { renderRoom(); renderBar(); } }, 60e3); // 밤낮 · 밥 때 · 💩 (시간으로 바뀌는 것)
+    const nightTimer = setInterval(() => { if (alive && root.offsetParent) { renderRoom(); renderBar(); renderRest(); } }, 60e3); // 밤낮 · 밥 때 · 💩 (시간으로 바뀌는 것)
     const ro = window.ResizeObserver ? new ResizeObserver(() => { if (alive) renderRoom(); }) : null;
     if (ro) ro.observe(roomEl);
     function destroy() {
@@ -1947,7 +2000,7 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
         if (pl !== 'base') new Image().src = `${BASE}poke/deco/scene-${pl}.svg`;
       }
     }, 5000);
-    setTimeout(() => { const M = missionNow(); if (alive && M && M.got && !isNight()) for (const e of monEls.values()) if (!e._egg) happy(e); }, 2200); // 오늘 미션 다 했으면 다 같이 춤
+    setTimeout(() => { const M = missionNow(); if (alive && M && M.got && !asleep()) for (const e of monEls.values()) if (!e._egg) happy(e); }, 2200); // 오늘 미션 다 했으면 다 같이 춤
     let upT = 0;
     const update = () => { if (upT) return; upT = setTimeout(() => { upT = 0; renderAll(); hangulLog(); grants(); }, 40); }; // 자료가 연달아 바뀌어도 (코인 여러 개 · 생일 선물 …) 한 번만 다시 그림
     root._pr = { update, destroy };
