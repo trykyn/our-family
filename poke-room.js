@@ -229,7 +229,7 @@
 .pr.night .pr-win i { background: #FFF3B0; box-shadow: -6px 0 0 0 #1D2457 inset, 0 0 10px #FFF3B0; }
 .pr.night .pr-win b { opacity: .15; }
 .pr-mon, .pr-deco { position: absolute; transform: translate(-50%, -100%); background: none; border: 0; padding: 0; margin: 0; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
-.pr-mon { transition: left var(--d, 2s) linear, top var(--d, 2s) linear; }
+.pr-mon.walk { will-change: transform; } /* 걷기는 transform 으로 (placeMon) — left/top 을 움직이면 아이패드가 끊김 */
 .pr-mon.drag, .pr-deco.drag { transition: none; cursor: grabbing; }
 .pr-mon img, .pr-mon svg { display: block; image-rendering: pixelated; pointer-events: none; transform-origin: 50% 100%; }
 .pr-mon.flip img { transform: scaleX(-1); }
@@ -249,23 +249,21 @@
 @keyframes pr-evo { 0%, 100% { filter: none; } 20%, 60% { filter: brightness(0) invert(1); transform: scale(1.15); } 40%, 80% { filter: none; } }
 .pr-mon.egg.hatch > .egw { animation: pr-hatch 1.3s ease-in-out forwards; }
 @keyframes pr-hatch { 0% { transform: rotate(0); } 10%, 30%, 50% { transform: rotate(-14deg); } 20%, 40%, 60% { transform: rotate(14deg); } 85% { transform: scale(1.3); filter: brightness(0) invert(1); } 100% { transform: scale(1.4); filter: brightness(0) invert(1); opacity: .6; } }
-.pr.smooth .pr-mon img { image-rendering: auto; filter: drop-shadow(0 2px 2px rgba(0,0,0,.12)); }
+.pr.smooth .pr-mon img { image-rendering: auto; }
 .pr-body { position: relative; display: block; transform-origin: 50% 100%; pointer-events: none; }
-.pr.smooth .pr-mon.flip img { transform: none; }
-.pr.smooth .pr-mon.flip > .pr-body { transform: scaleX(-1); }
+.pr.smooth .pr-body { will-change: transform; }
+.pr.smooth .pr-mon.flip img { transform: scaleX(-1); }
 .pr.smooth .pr-mon.jump > .pr-body { animation: pr-jump .5s ease-out; }
-.pr.smooth .pr-mon.flip.jump > .pr-body { animation-name: pr-jumpf; }
 .pr.smooth .pr-mon.evo > .pr-body { animation: pr-evo 1.4s ease-in-out; }
 .pr.smooth .pr-mon:not(.egg):not(.walk):not(.jump):not(.evo):not(.dance):not(.pet) > .pr-body { animation: pr-idle 2.6s ease-in-out infinite; animation-delay: var(--wd, 0s); }
 .pr.smooth.night .pr-mon:not(.egg):not(.walk):not(.jump):not(.evo):not(.dance):not(.pet) > .pr-body { animation-duration: 4.5s; }
 /* 💗3 단짝: 몸 둘레에 은은한 반짝 빛, 가끔 춤 */
-.pr.smooth .pr-mon.glow img { animation: pr-glow 2.4s ease-in-out infinite; }
-@keyframes pr-glow { 0%, 100% { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px rgba(255,130,200,.55)); } 50% { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px rgba(255,110,190,.95)); } }
+.pr.smooth .pr-mon.glow img { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px rgba(255,120,195,.75)); } /* 움직이는 filter 는 무거워서 멈춘 빛 */
 .pr.smooth .pr-mon.dance > .pr-body { animation: pr-dance 1.4s ease-in-out; }
-@keyframes pr-dance { 0%, 100% { translate: 0 0; rotate: 0deg; scale: 1 1; } 15% { translate: 0 -14%; rotate: -14deg; } 30% { translate: 0 0; rotate: 0deg; scale: 1.06 .94; } 45% { translate: 0 -14%; rotate: 14deg; } 60% { translate: 0 0; rotate: 0deg; scale: 1.06 .94; } 80% { translate: 0 -8%; scale: .96 1.05; } }
-@keyframes pr-idle { 0%, 100% { scale: 1 1; rotate: 0deg; } 25% { rotate: -3deg; } 50% { scale: 1.04 .96; } 75% { rotate: 3deg; } }
+@keyframes pr-dance { 0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); } 15% { transform: translateY(-14%) rotate(-14deg) scale(1, 1); } 30% { transform: translateY(0) rotate(0deg) scale(1.06, .94); } 45% { transform: translateY(-14%) rotate(14deg) scale(1, 1); } 60% { transform: translateY(0) rotate(0deg) scale(1.06, .94); } 80% { transform: translateY(-8%) rotate(0deg) scale(.96, 1.05); } }
+@keyframes pr-idle { 0%, 100% { transform: rotate(0deg) scale(1, 1); } 25% { transform: rotate(-3deg) scale(1.02, .98); } 50% { transform: rotate(0deg) scale(1.04, .96); } 75% { transform: rotate(3deg) scale(1.02, .98); } }
 .pr.smooth .pr-mon.walk:not(.jump):not(.evo):not(.dance) > .pr-body { animation: pr-bob .42s ease-in-out infinite alternate; }
-@keyframes pr-bob { from { translate: 0 0; rotate: -3deg; } to { translate: 0 -6%; rotate: 3deg; } }
+@keyframes pr-bob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-6%) rotate(3deg); } }
 .pr.princess .pr-room { background: linear-gradient(#FFE6F3 0 52%, #F4A9CB 52% 53.2%, #FAD4E6 53.2%); box-shadow: inset 0 0 0 3px rgba(240,120,170,.25); }
 .pr.princess .pr-room::before { background: conic-gradient(#FFF7FB 25%, #F9C9DE 0 50%, #FFF7FB 0 75%, #F9C9DE 0) 0 0 / 12.5% 25%; opacity: .95; }
 .pr.princess .pr-room::after { background: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 14px, transparent 14px 34px), radial-gradient(circle at 17px 14px, rgba(246,200,107,.8) 2px, transparent 2.6px) 0 0 / 34px 30px; }
@@ -402,15 +400,17 @@
 /* 🍚 💩 🤚 🌙 돌보기 */
 .pr-mon .need { position: absolute; left: 50%; bottom: 100%; margin-bottom: 4px; transform: translateX(-50%); background: #fff; border-radius: 999px; padding: .15em .35em; line-height: 1.1;
   font-size: calc(15px * var(--pr-s)); box-shadow: 0 2px 6px rgba(0,0,0,.18); pointer-events: none; animation: pr-need 1.6s ease-in-out infinite; z-index: 2; }
-@keyframes pr-need { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
-.pr-mon.pet > img, .pr.smooth .pr-mon.pet > .pr-body { animation: pr-pet .35s ease-in-out infinite alternate; }
+@keyframes pr-need { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-4px); } }
+.pr-mon.pet > img { animation: pr-pet .35s ease-in-out infinite alternate; }
 @keyframes pr-pet { from { scale: 1 1; } to { scale: 1.07 .93; } }
+.pr.smooth .pr-mon.pet > .pr-body { animation: pr-petb .35s ease-in-out infinite alternate; }
+@keyframes pr-petb { from { transform: scale(1, 1); } to { transform: scale(1.07, .93); } }
 .pr-hand { position: absolute; z-index: 997; pointer-events: none; font-size: calc(28px * var(--pr-s)); transform: translate(-50%, -50%); animation: pr-rub .3s ease-in-out infinite alternate; }
 @keyframes pr-rub { from { rotate: -18deg; translate: -6px 0; } to { rotate: 18deg; translate: 6px 0; } }
 .pr-poo { position: absolute; transform: translate(-50%, -100%); border: 0; background: none; padding: 0; margin: 0; line-height: 1; cursor: pointer; font-size: calc(26px * var(--pr-s));
   filter: drop-shadow(0 2px 0 rgba(0,0,0,.15)); -webkit-tap-highlight-color: transparent; animation: pr-plop .5s cubic-bezier(.2, 1.6, .4, 1); }
-.pr-poo::before { content: '〰'; position: absolute; left: 50%; top: -60%; translate: -50% 0; font-size: .55em; color: #8BAA5A; animation: pr-stink 1.8s ease-in-out infinite; }
-@keyframes pr-stink { 0%, 100% { translate: -50% 0; opacity: .3; } 50% { translate: -50% -5px; opacity: .9; } }
+.pr-poo::before { content: '〰'; position: absolute; left: 50%; top: -60%; transform: translateX(-50%); font-size: .55em; color: #8BAA5A; animation: pr-stink 1.8s ease-in-out infinite; }
+@keyframes pr-stink { 0%, 100% { transform: translate(-50%, 0); opacity: .3; } 50% { transform: translate(-50%, -5px); opacity: .9; } }
 @keyframes pr-plop { from { scale: .2; } to { scale: 1; } }
 .pr-poo.gone { animation: pr-gone .5s ease-in forwards; pointer-events: none; }
 @keyframes pr-gone { to { scale: 0; rotate: 90deg; opacity: 0; } }
@@ -424,7 +424,7 @@
 .pr-mon.sick img { filter: saturate(.45) brightness(.97); }
 .pr.smooth .pr-mon.sick img { animation: none; }
 .pr-mon.dirty img { filter: sepia(.4) brightness(.93); }
-.pr-mon.dirty::before { content: '〰'; position: absolute; left: 50%; top: 20%; translate: -50% 0; color: #8BAA5A; font-size: calc(12px * var(--pr-s)); pointer-events: none; animation: pr-stink 1.8s ease-in-out infinite; z-index: 2; }
+.pr-mon.dirty::before { content: '〰'; position: absolute; left: 50%; top: 20%; transform: translateX(-50%); color: #8BAA5A; font-size: calc(12px * var(--pr-s)); pointer-events: none; animation: pr-stink 1.8s ease-in-out infinite; z-index: 2; }
 .pr-cake { position: absolute; z-index: 996; pointer-events: none; transform: translate(-50%, -100%); font-size: calc(30px * var(--pr-s)); animation: pr-plop .5s cubic-bezier(.2, 1.6, .4, 1); }
 .pi { width: 1em; height: 1em; display: inline-block; vertical-align: -.16em; overflow: visible; }
 .pi-w { display: inline-flex; vertical-align: middle; }
@@ -1520,12 +1520,30 @@ ${[[14, 38, 7], [28, 32, 9], [44, 36, 6], [72, 34, 8], [88, 31, 10], [104, 37, 7
     }
 
     // ── 포켓몬 · 알 ──
+    // 자리 옮기기: left/top(= 가야 할 자리)은 바로 바꾸고, 걸어가는 모습은 transform 으로 (레이아웃 없이 GPU 가 그림 — 오래된 아이패드도 부드럽게)
+    const MON_T = 'translate(-50%, -100%)';
+    function walkOff(e) { // 걷는 중이면 지금 보이는 자리 (가야 할 자리에서 얼마나 떨어져 있는지, px)
+      if (!e.style.transform) return [0, 0];
+      const t = getComputedStyle(e).transform;
+      if (!t || t === 'none') return [0, 0];
+      const m = new DOMMatrixReadOnly(t);
+      return [m.m41 + e.offsetWidth / 2, m.m42 + e.offsetHeight];
+    }
     function placeMon(e, x, y, d) {
-      const ox = parseFloat(e.style.left) || x;
-      if (Math.abs(x - ox) > 0.5) e.classList.toggle('flip', x > ox);
-      e.style.setProperty('--d', `${d}s`);
+      const ox = parseFloat(e.style.left), oy = parseFloat(e.style.top), was = !isNaN(ox) && !isNaN(oy);
+      if (was && Math.abs(x - ox) > 0.5) e.classList.toggle('flip', x > ox);
+      const [cx, cy] = d > 0 && was ? walkOff(e) : [0, 0];
+      e.style.transition = 'none';
       e.style.left = `${x}%`; e.style.top = `${y}%`; e.style.zIndex = String(10 + Math.round(y));
-      if (d > 0) { e.classList.add('walk'); clearTimeout(e._wt); e._wt = setTimeout(() => e.classList.remove('walk'), d * 1000); }
+      clearTimeout(e._wt);
+      if (d > 0 && was && roomEl.clientWidth) {
+        const sx = ((ox - x) / 100) * roomEl.clientWidth + cx, sy = ((oy - y) / 100) * roomEl.clientHeight + cy;
+        e.style.transform = `${MON_T} translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+        void e.offsetWidth; // 시작 자리를 먼저 그리고
+        e.style.transition = `transform ${d}s linear`;
+        e.style.transform = `${MON_T} translate(0px, 0px)`;
+        e.classList.add('walk'); e._wt = setTimeout(() => { e.classList.remove('walk'); e.style.transition = ''; e.style.transform = ''; }, d * 1000 + 30);
+      } else { e.style.transform = ''; e.classList.remove('walk'); }
     }
     function sizeImg(e) {
       if (e._egg) { const img = e.querySelector('.pk-egg'); if (img) img.style.width = `${(SET.room ? 46 : 34) * scale}px`; return; }
